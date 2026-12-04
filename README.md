@@ -2,15 +2,11 @@
 
 Projeto desenvolvido para a **Unidade III da disciplina de Aprendizado Profundo (2026.2)**, na categoria **Regressão e Dados Tabulares**.
 
----
-
 ## 1. Introdução
 
-A precificação de imóveis é um problema clássico de regressão em dados tabulares que envolve interações complexas e não lineares entre fatores socioeconômicos, estruturais e geográficos. Enquanto modelos lineares tradicionais assumem uma relação puramente aditiva e proporcional entre as variáveis e o preço, redes neurais profundas conseguem aprender representações intermediárias capazes de capturar efeitos combinados — como a valorização não linear associada à renda média de um bairro em conjunto com sua localização geográfica.
+A precificação de imóveis é um problema clássico de regressão em dados tabulares que envolve interações complexas e não lineares entre fatores socioeconômicos, estruturais e geográficos. Enquanto modelos lineares tradicionais assumem uma relação puramente aditiva e proporcional entre as variáveis e o preço, redes neurais profundas conseguem aprender representações intermediárias capazes de capturar efeitos combinados, como a valorização não linear associada à renda média de um bairro em conjunto com sua localização geográfica.
 
-Neste trabalho, desenvolveu-se uma aplicação computacional baseada em **Redes Neurais Artificiais (Multilayer Perceptron — MLP)** para estimar o valor mediano das residências (`MedHouseVal`) em diferentes setores censitários (*block groups*) da Califórnia. Além de comparar a abordagem de Aprendizado Profundo com um modelo clássico de **Regressão Linear** (*baseline*), realizou-se um **estudo comparativo controlado entre seis configurações de MLP** para avaliar empiricamente o impacto da capacidade da rede, da regularização, da taxa de aprendizado e da função de ativação sobre o desempenho preditivo.
-
----
+Neste trabalho, desenvolveu-se uma aplicação computacional baseada em **Redes Neurais Artificiais (Multilayer Perceptron - MLP)** para estimar o valor mediano das residências (`MedHouseVal`) em diferentes setores censitários (*block groups*) da Califórnia. Além de comparar a abordagem de Aprendizado Profundo com um modelo clássico de **Regressão Linear** (*baseline*), realizou-se um **estudo comparativo controlado entre seis configurações de MLP** para avaliar empiricamente o impacto da capacidade da rede, da regularização, da taxa de aprendizado e da função de ativação sobre o desempenho preditivo.
 
 ## 2. Desenvolvimento e Técnicas Utilizadas
 
@@ -40,19 +36,17 @@ Para isolar o efeito de cada escolha arquitetural, definiu-se a **Configuração
 
 | Configuração | Camadas Ocultas | Ativação | Dropout | Taxa de Aprendizado (`lr`) | Parâmetros | Hipótese Avaliada |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **A — Pequena** | `[16]` | `relu` | `0.0` | `0.001` | 161 | Uma arquitetura compacta já captura a não linearidade? |
-| **B — Base** | `[64, 32]` | `relu` | `0.0` | `0.001` | 2.689 | Configuração de referência equilibrada |
-| **C — Profunda** | `[128, 64, 32]` | `relu` | `0.0` | `0.001` | 11.521 | Aumentar profundidade e largura melhora a generalização? |
-| **D — Base + Dropout** | `[64, 32]` | `relu` | `0.2` | `0.001` | 2.689 | Desligar 20% dos neurônios no treino reduz o *overfitting*? |
-| **E — Base, `lr` alto** | `[64, 32]` | `relu` | `0.0` | `0.01` | 2.689 | Um passo 10× maior acelera a convergência ou instabiliza o treino? |
-| **F — Base com `tanh`** | `[64, 32]` | `tanh` | `0.0` | `0.001` | 2.689 | A ativação tangente hiperbólica supera a ReLU neste domínio? |
+| **A (Pequena)** | `[16]` | `relu` | `0.0` | `0.001` | 161 | Uma arquitetura compacta já captura a não linearidade? |
+| **B (Base)** | `[64, 32]` | `relu` | `0.0` | `0.001` | 2.689 | Configuração de referência equilibrada |
+| **C (Profunda)** | `[128, 64, 32]` | `relu` | `0.0` | `0.001` | 11.521 | Aumentar profundidade e largura melhora a generalização? |
+| **D (Base + Dropout)** | `[64, 32]` | `relu` | `0.2` | `0.001` | 2.689 | Desligar 20% dos neurônios no treino reduz o *overfitting*? |
+| **E (Base, `lr` alto)** | `[64, 32]` | `relu` | `0.0` | `0.01` | 2.689 | Um passo 10x maior acelera a convergência ou instabiliza o treino? |
+| **F (Base com `tanh`)** | `[64, 32]` | `tanh` | `0.0` | `0.001` | 2.689 | A ativação tangente hiperbólica supera a ReLU neste domínio? |
 
 **Protocolo de Treinamento e Seleção:**
 * **Arquitetura Comum:** Camada de entrada com 8 atributos padronizados, camadas ocultas densas conforme a configuração e camada de saída linear com 1 neurônio (saída contínua).
 * **Otimização:** Função de perda Erro Quadrático Médio (`MSE`), otimizador `Adam`, `batch_size = 32` e limite de até 100 épocas.
 * **Controle de Overfitting e Critério de Escolha:** Utilizou-se `EarlyStopping` monitorando `val_loss` com paciência de 10 épocas e restauração automática dos melhores pesos (`restore_best_weights=True`). A melhor configuração é selecionada estritamente pelo menor **MSE de validação**, mantendo o conjunto de teste intocado para a avaliação final.
-
----
 
 ## 3. Resultados, Análise Crítica e Conclusões
 
@@ -61,13 +55,13 @@ A tabela abaixo consolida o custo computacional (parâmetros, melhor época e te
 
 | Modelo | Parâmetros | Melhor Época | Tempo (s) | MSE Treino | MSE Validação | MAE | RMSE | $R^2$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Regressão Linear (*Baseline*) | 9 | — | — | — | — | 0,533 | 0,746 | 0,576 |
-| A — Pequena (`16`) | 161 | — | — | — | — | — | — | — |
-| B — Base (`64-32`) | 2.689 | — | — | — | — | — | — | — |
-| C — Profunda (`128-64-32`) | 11.521 | — | — | — | — | — | — | — |
-| D — Base + Dropout `0.2` | 2.689 | — | — | — | — | — | — | — |
-| E — Base, `lr` alto (`0.01`) | 2.689 | — | — | — | — | — | — | — |
-| F — Base com `tanh` | 2.689 | — | — | — | — | — | — | — |
+| Regressão Linear (*Baseline*) | 9 | N/A | N/A | N/A | N/A | 0,533 | 0,746 | 0,576 |
+| A (Pequena `16`) | 161 | - | - | - | - | - | - | - |
+| B (Base `64-32`) | 2.689 | - | - | - | - | - | - | - |
+| C (Profunda `128-64-32`) | 11.521 | - | - | - | - | - | - | - |
+| D (Base + Dropout `0.2`) | 2.689 | - | - | - | - | - | - | - |
+| E (Base, `lr` alto `0.01`) | 2.689 | - | - | - | - | - | - | - |
+| F (Base com `tanh`) | 2.689 | - | - | - | - | - | - | - |
 
 ### 3.2. Demonstração Prática (Inferência com a Melhor Configuração)
 Ao submeter o primeiro setor censitário do conjunto de teste (índice `20046`: `MedInc = 1,68`, `HouseAge = 25`, `AveRooms = 4,19`, `Latitude = 36,06`, `Longitude = -119,01`) ao pipeline completo (`StandardScaler` + configuração vencedora pelo menor `MSE validação`), compara-se a estimativa do modelo com o valor real de **US$ 47.700**.
@@ -82,8 +76,6 @@ Ao submeter o primeiro setor censitário do conjunto de teste (índice `20046`: 
 
 ### 3.4. Conclusões e Trabalhos Futuros
 A comparação sistemática entre múltiplas configurações torna o comportamento da MLP transparente e justifica empiricamente a escolha da arquitetura final frente ao *baseline* de Regressão Linear. Como trabalhos futuros, sugere-se a engenharia de atributos espaciais explícitos (distância aos grandes centros econômicos da Califórnia), validação cruzada *k-fold* e busca automatizada de hiperparâmetros (*Random Search* ou otimização bayesiana).
-
----
 
 ## 4. Tecnologias e Arquivos do Repositório
 * **Notebook Principal:** `regressao_california_housing_comparacao_configs.ipynb`
